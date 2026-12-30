@@ -1,8 +1,10 @@
 # FocusLock
 
-> **A Chrome extension that makes tab-switching physically impossible for 25 minutes at a time. Not a timer. Not a reminder. A lock.**
+[![tests](https://github.com/tejashendre/focuslock/actions/workflows/tests.yml/badge.svg)](https://github.com/tejashendre/focuslock/actions/workflows/tests.yml)
 
-FocusLock puts the browser into enforced fullscreen on a single tab for a focus interval. Zero dependencies, zero network calls, zero escape hatches.
+> **A Chrome extension that keeps you on one tab for 25 minutes at a time. Not a timer. Not a reminder. A lock.**
+
+FocusLock puts the browser into enforced fullscreen on a single tab for a focus interval. Switch tab, open a new one or leave fullscreen, and it puts you back. No dependencies and no network calls.
 
 https://github.com/user-attachments/assets/8529740e-5e28-417f-8079-7621848b961e
 
@@ -72,8 +74,8 @@ graph LR
 This extension is built around enforcing constraints and robust state management:
 
 - **State Persistence Over Suspension:** Built on Manifest V3, the service worker can be suspended by Chrome at any time. State is never kept in memory globals; it strictly reads and writes to chrome.storage.local.
-- **Absolute Isolation:** The in-page HUD uses a closed Shadow DOM so that page styles do not bleed in, and page scripts cannot tamper with the lock overlay.
-- **Fail-Safe Restoration:** Handling edge cases where window IDs change, browsers crash, or users try to manually exit fullscreen (the extension aggressively snaps it back).
+- **Absolute Isolation:** The in-page timer sits in a closed Shadow DOM, so the page's styles do not change it and its scripts cannot read inside it.
+- **Fail-Safe Restoration:** Handling edge cases where window IDs change, browsers crash, or users try to manually exit fullscreen (the extension puts it back).
 - **Zero Distraction Footprint:** No network calls, no tracking, no bloat. 100% offline.
 
 ---
@@ -85,10 +87,29 @@ This extension is built around enforcing constraints and robust state management
 
 ---
 
-## 5. Usage / Installation
+## 5. What it does not do
+
+- It locks Chrome, not the computer. You can still switch to another program.
+- **Hold**, **Done** and **Cancel** end the lock at any time, and so does closing the window. It removes the easy slip, not your free choice.
+- Chrome's own pages, such as settings and the web store, cannot be locked, because extensions may not draw on them. FocusLock refuses to start there.
+- After a browser restart the lock is released and the session is logged as abandoned.
+
+---
+
+## 6. Tests
+
+```bash
+node --test tests/*.test.mjs
+```
+
+8 tests run the real `background.js` against a small stand-in for Chrome: starting and refusing a lock, undoing a tab switch, the 25/5 loop, going on hold at an empty desk, resuming with the time that was left, closing the tab or window, and a browser restart. They need Node 22 and nothing else. The look of the panel and the timer is checked by hand.
+
+---
+
+## 7. Usage / Installation
 
 1. Clone or download this repository.
-2. Open Chrome and go to chrome://extensions/.
+2. Open Chrome and go to `chrome://extensions/`.
 3. Enable **Developer mode** in the top right.
 4. Click **Load unpacked** and select the folder containing this code.
 5. Pin the extension and click the icon to open the Side Panel to start your focus session.
